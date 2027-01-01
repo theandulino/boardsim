@@ -1,0 +1,6 @@
+build*/
+dist/
+third/imgui-*/
+third/glfw-*/
+*.ini
+boardsim_log.csv

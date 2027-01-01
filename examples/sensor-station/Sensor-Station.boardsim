@@ -1,0 +1,41 @@
+# An ESP32 with displays and sensors, no circuit board needed
+blank
+code ESP32 station/station.ino
+add Battery USB_5V 5V GND
+set USB_5V v 5
+add LDO REG 5V 3V3 GND -
+set REG drop 0.3
+add Capacitor C1 3V3 GND
+set C1 c 2.2e-05
+add MCU ESP32 3V3 GND -
+set ESP32 ma 60
+set ESP32 adc 3.1
+gpio ESP32 21 SDA
+gpio ESP32 22 SCL
+gpio ESP32 4 DHT
+gpio ESP32 5 TRIG
+gpio ESP32 18 ECHO_3V
+gpio ESP32 34 POT
+gpio ESP32 35 LIGHT
+gpio ESP32 27 BUTTON
+gpio ESP32 2 LED
+gpio ESP32 12 SERVO
+gpio ESP32 13 PIXELS
+add OLED OLED 3V3 GND SDA SCL
+add LCD LCD 3V3 GND SDA SCL
+add DHT DHT22 3V3 DHT GND
+add Sonar HC-SR04 5V TRIG ECHO GND
+add Resistor R1 ECHO ECHO_3V
+add Resistor R2 ECHO_3V GND
+set R2 r 2000
+add Potentiometer POT 3V3 POT GND
+add LightSensor LDR 3V3 LIGHT
+add Resistor R3 LIGHT GND
+set R3 r 10000
+add Switch BUTTON BUTTON GND
+add Resistor R4 LED LED_A
+set R4 r 330
+add LED LED LED_A GND
+add Servo SERVO 5V SERVO GND
+add NeoPixel STRIP 5V PIXELS GND -
+set STRIP count 8

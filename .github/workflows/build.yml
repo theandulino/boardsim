@@ -1,0 +1,15 @@
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux-and-windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxkbcommon-dev
+      - run: cmake -S . -B build && cmake --build build -j4 && ctest --test-dir build --output-on-failure
+      - run: cmake -S . -B build-win -DCMAKE_TOOLCHAIN_FILE=mingw.cmake && cmake --build build-win -j4 && cmake --build build-win --target example
+      - run: mkdir -p BoardSim && cp build-win/boardsim.exe BoardSim/BoardSim.exe && cp -r examples README.md THIRD_PARTY.md BoardSim/
+      - uses: actions/upload-artifact@v4
+        with: { name: BoardSim-windows, path: BoardSim }

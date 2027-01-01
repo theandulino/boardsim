@@ -1,0 +1,15 @@
+# RC winch controller with a 4S battery, motor, remote control and USB
+board RC-Winde.kicad_pcb
+code U3 RC_Winde/RC_Winde.ino
+add Battery BATTERY BAT_RAW GND
+set BATTERY v 16.4
+set BATTERY r 0.02
+add Battery USB VBUS GND
+set USB v 5
+set USB r 0.1
+set USB on 0
+add Motor WINCH MOT_A MOT_B
+add Remote REMOTE RF_VCC RF_DATA GND
+add Switch ENDSTOP LIM_IN GND
+add Signal RC_RECEIVER RC_IN GND
+set RC_RECEIVER on 0
