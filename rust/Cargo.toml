@@ -1,0 +1,33 @@
+[package]
+name = "boardsim"
+version = "1.0.0"
+edition = "2021"
+description = "Circuit board simulator: open a KiCad board, see live voltages and currents, run ESP32/Arduino code"
+
+[lib]
+name = "boardsim"
+path = "src/lib.rs"
+
+[[bin]]
+name = "boardsim"
+path = "src/main.rs"
+
+[dependencies]
+earcutr = "0.4"
+corosensei = "0.2"
+libloading = "0.8"
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11"] }
+egui_glow = "0.31"
+
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15", default-features = false }
+
+[target.'cfg(not(windows))'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+[profile.dev]
+opt-level = 2

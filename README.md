@@ -1,10 +1,17 @@
 # BoardSim
 
-A desktop simulator for circuit boards, written in C++. Open a KiCad board, connect a supply, and watch voltages, currents and heat on the real copper while your Arduino/ESP32 sketch runs on the simulated chip.
+A desktop simulator for circuit boards. Open a KiCad board, connect a supply, and watch voltages, currents and heat on the real copper while your Arduino/ESP32 sketch runs on the simulated chip.
 
 ![2D view](docs/board-2d.png)
 ![3D view](docs/board-3d.png)
 ![Sensors and displays](docs/sensors.png)
+
+There are two versions with the same features, the same setup files and the same hooks:
+
+| Version | Folder | Interface |
+|---|---|---|
+| C++ | [`src`](src) | Dear ImGui |
+| Rust | [`rust`](rust) | egui |
 
 ## What it does
 
@@ -18,7 +25,7 @@ A desktop simulator for circuit boards, written in C++. Open a KiCad board, conn
 
 ## Start
 
-Download the Windows zip from [Releases](../../releases), unpack it and run `BoardSim.exe`. It opens the winch controller example. Drop a `.kicad_pcb`, `.boardsim`, `.ino` or `.dll` onto the window to open it.
+Get the Windows zip from [Releases](../../releases). If there is none yet, open the newest run under [Actions](../../actions) and download it from the artifacts (needs a GitHub login). Unpack it and run `BoardSim.exe`. It opens the winch controller example. Drop a `.kicad_pcb`, `.boardsim`, `.ino` or `.dll` onto the window to open it.
 
 | Key | Action |
 |---|---|
@@ -31,6 +38,8 @@ Wide windows show the bench controls in their own column.
 
 ## Build
 
+### C++
+
 ```
 cmake -S . -B build
 cmake --build build -j
@@ -38,6 +47,18 @@ ctest --test-dir build
 ```
 
 Dear ImGui and GLFW are downloaded automatically. Linux needs the X11 and OpenGL development packages. To build for Windows from Linux, add `-DCMAKE_TOOLCHAIN_FILE=mingw.cmake`.
+
+### Rust
+
+```
+cd rust
+cargo build --release
+cargo test --release
+```
+
+The program is `rust/target/release/boardsim`. It needs OpenGL 3.
+
+![Rust version](docs/rust-version.png)
 
 ## Hook into it
 
@@ -57,7 +78,7 @@ print(cmd("net VBAT"), cmd("part WINCH"))
 
 **Command line.** `BoardSim --headless board.boardsim` reads the same commands from standard input. Useful for automatic tests.
 
-**Plugins.** A shared library that exports functions from [`boardsim_plugin.h`](src/boardsim_plugin.h). See [`plugins/example.cpp`](plugins/example.cpp): it logs to CSV, reacts to temperature and adds a thermistor model. Files in the folder `plugins` next to the program load at start. Plugins are native code with full access to your computer, so load only ones you trust.
+**Plugins.** A shared library that exports functions from [`boardsim_plugin.h`](src/boardsim_plugin.h). See [`plugins/example.cpp`](plugins/example.cpp): it logs to CSV, reacts to temperature and adds a thermistor model. Files in the folder `plugins` next to the program load at start. Plugins are native code with full access to your computer, so load only ones you trust. The same plugin files work with both versions.
 
 ## Setup files
 
@@ -68,7 +89,8 @@ A `.boardsim` file next to the board stores what is connected to it, changed par
 - This is a functional simulation with simplified part models. It does not replace measuring a real board, and it does not cover signal integrity, radio, EMI or precise thermal behaviour.
 - Switching regulators and motor bridges are averaged. Their ripple is not shown.
 - Sketches are interpreted from source. Compiled `.bin` files do not run. Templates, class constructors, direct register access, WiFi, Bluetooth and FreeRTOS tasks are not supported. Displays and sensors work through the common Arduino libraries, not through raw I2C.
+- A net that is connected only through a switched off diode can float to the voltage behind it, because leakage is simulated and no load pulls it down.
 - Traces and planes count as ideal connections. Their resistance is not calculated.
 - 3D parts are simplified shapes, not the KiCad 3D models.
 
-Third-party software: see [THIRD_PARTY.md](THIRD_PARTY.md).
+Third-party software: see [THIRD_PARTY.md](THIRD_PARTY.md) for C++ and [rust/THIRD_PARTY.txt](rust/THIRD_PARTY.txt) for Rust.

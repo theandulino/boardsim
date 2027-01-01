@@ -4,3 +4,4 @@ third/imgui-*/
 third/glfw-*/
 *.ini
 boardsim_log.csv
+rust/target/

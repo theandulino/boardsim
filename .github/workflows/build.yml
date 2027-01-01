@@ -13,3 +13,18 @@ jobs:
       - run: mkdir -p BoardSim && cp build-win/boardsim.exe BoardSim/BoardSim.exe && cp -r examples README.md THIRD_PARTY.md BoardSim/
       - uses: actions/upload-artifact@v4
         with: { name: BoardSim-windows, path: BoardSim }
+  rust:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, ubuntu-24.04] }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: rust } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - run: mkdir -p ../out/BoardSim-Rust && cp target/release/boardsim* ../out/BoardSim-Rust/ && rm -f ../out/BoardSim-Rust/*.{d,pdb} && cp -r ../examples ../README.md THIRD_PARTY.txt ../out/BoardSim-Rust/
+      - run: printf 'run 1\nnet +3V3\npress SW1\nrun 1.5\npart WINCH\n' | ../out/BoardSim-Rust/boardsim --headless ../examples/rc-winde/RC-Winde.boardsim
+      - uses: actions/upload-artifact@v4
+        with: { name: "BoardSim-Rust-${{ runner.os }}", path: out }

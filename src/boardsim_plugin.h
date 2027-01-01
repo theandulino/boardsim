@@ -30,6 +30,7 @@ typedef struct BsApi {
    void bs_part(const char* ref, int n, const double* volts, double* amps, const double* params, double dt);
         behaviour of parts of type "Plugin": set amps[k] to the current flowing INTO terminal k. params = a, b, c.
         It is called several times per step to find a stable solution, so keep time-dependent state in bs_step.
+        Do not call the api from here: the circuit is being solved (the Rust version answers 0).
    void bs_exit(void); */
 #ifdef __cplusplus
 }
